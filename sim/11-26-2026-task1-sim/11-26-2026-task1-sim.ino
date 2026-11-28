@@ -1,5 +1,6 @@
 #include <secrets.h>
 #include <WiFi.h>
+#include <HTTPClient.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -75,13 +76,26 @@ void print_records() {
 void send_and_reset() {
   // simulating sending
   for(int i = 0; i < NODE_COUNT; i++) {
-     records[i].wind_speed = sum_speed[i] / 4;
+    records[i].wind_speed = sum_speed[i] / 4;
 
-     float d = atan2f(sum_sin[i], sum_cos[i]) * 180.0f / PI;  // angle of the summed arrow
-     records[i].wind_direction = (d < 0) ? d + 360 : d;       // atan2 gives -180..180 → 0..360
+    float d = atan2f(sum_sin[i], sum_cos[i]) * 180.0f / PI;  // angle of the summed arrow
+    records[i].wind_direction = (d < 0) ? d + 360 : d;       // atan2 gives -180..180 → 0..360
 
-     records[i].timestamp = now_ms();
-     records[i].node_id = i + 1;
+    records[i].timestamp = now_ms();
+    records[i].node_id = i + 1;
+
+    char body[128];
+    snprintf(body, sizeof(body),
+             "{\"node_id\":%u,\"ts_ms\":%llu,\"speed\":%.2f,\"direction\":%.1f}",
+             records[i].node_id, records[i].timestamp,
+             records[i].wind_speed, records[i].wind_direction);
+
+    HTTPClient http;
+    http.begin(String("http://") + TARGET_IP + ":" + TARGET_PORT + "/records");
+    http.addHeader("Content-Type", "application/json");
+    int code = http.POST(body);
+    if (code != 201) Serial.printf("POST node %u failed: %d\n", records[i].node_id, code);
+    http.end();
   }
 
   print_records();
