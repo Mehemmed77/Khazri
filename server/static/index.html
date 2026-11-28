@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khazri Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="index.js" defer></script>
+</head>
+<body>
+<!--
+  Hooks for your logic (all values below are placeholders):
+    #session-date, #prevailing, #clock          header text
+    #node-N                                     map node <g>; set class to "node ok" | "node gust" | "node stale"
+    #node-N .arrow                              setAttribute("transform", `rotate(${direction})`)
+                                                0 = wind FROM north (arrow points down onto the node)
+    #row-N                                      table row; set class to "ok" | "gust" | "stale"
+    #row-N .speed / .dir / .updated / .status   table cells
+-->
+<header>
+  <h1>Qualifying Session (<span id="session-date">dd/mm/yyyy</span>)</h1>
+  <p class="sub">prevailing <span id="prevailing">N (Khazri)</span> · <span id="clock">12:32:20</span> UTC</p>
+</header>
+
+<main>
+  <section class="map-panel">
+    <svg id="map" viewBox="0 0 420 345" role="img" aria-label="Circuit map with 16 wind nodes">
+      <!-- compass -->
+      <g class="compass" transform="translate(30 30)">
+        <circle r="18"/>
+        <path d="M0 -3 L6 13 L0 9 L-6 13 Z"/>
+        <text y="-7">N</text>
+      </g>
+
+      <!-- circuit outline, passing through the 16 node positions -->
+      <path class="track" d="M381 92 L357 56 L310 77 L276 100 L264 136 L250 165 L189 214
+        L115 208 L52 238 L45 300 L110 320 L158 272 L235 202 L287 162 L319 140 L352 116 Z"/>
+
+      <!-- nodes -->
+      <g class="node gust"  id="node-1"  transform="translate(381 92)"><g class="arrow" transform="rotate(350)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>1</text></g>
+      <g class="node ok"    id="node-2"  transform="translate(357 56)"><g class="arrow" transform="rotate(345)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>2</text></g>
+      <g class="node gust"  id="node-3"  transform="translate(310 77)"><g class="arrow" transform="rotate(352)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>3</text></g>
+      <g class="node gust"  id="node-4"  transform="translate(276 100)"><g class="arrow" transform="rotate(340)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>4</text></g>
+      <g class="node ok"    id="node-5"  transform="translate(264 136)"><g class="arrow" transform="rotate(330)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>5</text></g>
+      <g class="node ok"    id="node-6"  transform="translate(250 165)"><g class="arrow" transform="rotate(318)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>6</text></g>
+      <g class="node gust"  id="node-7"  transform="translate(189 214)"><g class="arrow" transform="rotate(335)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>7</text></g>
+      <g class="node ok"    id="node-8"  transform="translate(115 208)"><g class="arrow" transform="rotate(300)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>8</text></g>
+      <g class="node ok"    id="node-9"  transform="translate(52 238)"><g class="arrow" transform="rotate(290)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>9</text></g>
+      <g class="node ok"    id="node-10" transform="translate(45 300)"><g class="arrow" transform="rotate(305)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>10</text></g>
+      <g class="node gust"  id="node-11" transform="translate(110 320)"><g class="arrow" transform="rotate(345)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>11</text></g>
+      <g class="node stale" id="node-12" transform="translate(158 272)"><g class="arrow" transform="rotate(0)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>12</text></g>
+      <g class="node ok"    id="node-13" transform="translate(235 202)"><g class="arrow" transform="rotate(338)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>13</text></g>
+      <g class="node ok"    id="node-14" transform="translate(287 162)"><g class="arrow" transform="rotate(342)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>14</text></g>
+      <g class="node ok"    id="node-15" transform="translate(319 140)"><g class="arrow" transform="rotate(344)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>15</text></g>
+      <g class="node ok"    id="node-16" transform="translate(352 116)"><g class="arrow" transform="rotate(347)"><line y1="-42" y2="-16"/><path d="M0 -11 L-4 -19 L4 -19 Z"/></g><circle r="10"/><text>16</text></g>
+    </svg>
+
+    <div class="legend">
+      <strong>Legend</strong>
+      <p><span class="dot gust"></span><b>Gust alert:</b> a 3 s gust above the threshold in the last 60 s</p>
+      <p><span class="dot ok"></span><b>Reporting:</b> a summary received within the last 30 s</p>
+      <p><span class="dot stale"></span><b>Stale:</b> no summary for over 60 s</p>
+      <p><b>Arrow:</b> mean wind direction over the last 30 s summary</p>
+    </div>
+  </section>
+
+  <section class="table-panel">
+    <table id="node-table">
+      <caption>Node Table</caption>
+      <thead>
+        <tr><th>Node</th><th>Speed (m/s)</th><th>Dir. (°)</th><th>Updated (UTC)</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr id="row-1"  class="gust"><td>1</td><td class="speed">8.6</td><td class="dir">350</td><td class="updated">12:32:12</td><td class="status">gust alert</td></tr>
+        <tr id="row-2"  class="ok"><td>2</td><td class="speed">6.9</td><td class="dir">345</td><td class="updated">12:32:04</td><td class="status">OK</td></tr>
+        <tr id="row-3"  class="gust"><td>3</td><td class="speed">9.1</td><td class="dir">352</td><td class="updated">12:32:15</td><td class="status">gust alert</td></tr>
+        <tr id="row-4"  class="gust"><td>4</td><td class="speed">8.4</td><td class="dir">340</td><td class="updated">12:31:58</td><td class="status">gust alert</td></tr>
+        <tr id="row-5"  class="ok"><td>5</td><td class="speed">5.2</td><td class="dir">330</td><td class="updated">12:32:09</td><td class="status">OK</td></tr>
+        <tr id="row-6"  class="ok"><td>6</td><td class="speed">4.6</td><td class="dir">318</td><td class="updated">12:31:55</td><td class="status">OK</td></tr>
+        <tr id="row-7"  class="gust"><td>7</td><td class="speed">8.8</td><td class="dir">335</td><td class="updated">12:32:17</td><td class="status">gust alert</td></tr>
+        <tr id="row-8"  class="ok"><td>8</td><td class="speed">4.1</td><td class="dir">300</td><td class="updated">12:32:01</td><td class="status">OK</td></tr>
+        <tr id="row-9"  class="ok"><td>9</td><td class="speed">3.6</td><td class="dir">290</td><td class="updated">12:31:52</td><td class="status">OK</td></tr>
+        <tr id="row-10" class="ok"><td>10</td><td class="speed">3.9</td><td class="dir">305</td><td class="updated">12:32:06</td><td class="status">OK</td></tr>
+        <tr id="row-11" class="gust"><td>11</td><td class="speed">8.2</td><td class="dir">345</td><td class="updated">12:32:14</td><td class="status">gust alert</td></tr>
+        <tr id="row-12" class="stale"><td>12</td><td class="speed">-</td><td class="dir">-</td><td class="updated">12:31:05</td><td class="status">stale, 75s</td></tr>
+        <tr id="row-13" class="ok"><td>13</td><td class="speed">6.4</td><td class="dir">338</td><td class="updated">12:32:10</td><td class="status">OK</td></tr>
+        <tr id="row-14" class="ok"><td>14</td><td class="speed">7.2</td><td class="dir">342</td><td class="updated">12:31:57</td><td class="status">OK</td></tr>
+        <tr id="row-15" class="ok"><td>15</td><td class="speed">7.5</td><td class="dir">344</td><td class="updated">12:32:03</td><td class="status">OK</td></tr>
+        <tr id="row-16" class="ok"><td>16</td><td class="speed">7.8</td><td class="dir">347</td><td class="updated">12:32:08</td><td class="status">OK</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>
