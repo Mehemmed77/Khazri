@@ -14,11 +14,14 @@ app = Flask(__name__)
 def insert_record():
     recv_ts_ms = int(time.time() * 1000)
     r = request.get_json()
+
     with sqlite3.connect(DB_PATH) as db:
-        db.execute(
-            "INSERT INTO records (node_id, sent_ts_ms, recv_ts_ms, speed, direction) VALUES (?, ?, ?, ?, ?)",
-            (r["node_id"], r["ts_ms"], recv_ts_ms, r["speed"], r["direction"]),
-        )
+        for entry in r:
+            db.execute(
+                "INSERT INTO records (node_id, sent_ts_ms, recv_ts_ms, speed, direction) VALUES (?, ?, ?, ?, ?)",
+                (entry["node_id"], entry["ts_ms"], recv_ts_ms, entry["speed"], entry["direction"]),
+            )
+
     return "", 201
 
 @app.route("/records", methods=["GET"])
