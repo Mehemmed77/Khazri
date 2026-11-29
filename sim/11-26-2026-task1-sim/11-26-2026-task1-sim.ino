@@ -32,6 +32,7 @@ float sum_sin[NODE_COUNT];
 float sum_cos[NODE_COUNT];
 
 WindRecord records[NODE_COUNT];
+HTTPClient http;
 
 void ARDUINO_ISR_ATTR onTimer() {
   // Simulating Sampling
@@ -75,8 +76,11 @@ void print_records() {
 
 void send_and_reset() {
   // simulating sending
-  for(int i = 0; i < NODE_COUNT; i++) {
-    records[i].wind_speed = sum_speed[i] / 4;
+  char body[1536];
+  size_t n = snprintf(body, sizeof(body), "[");
+
+  for(int i = 0; i < NODE_COUNT && n < sizeof(body); i++) {
+    records[i].wind_speed = sum_speed[i] / sample_count;
 
     float d = atan2f(sum_sin[i], sum_cos[i]) * 180.0f / PI;  // angle of the summed arrow
     records[i].wind_direction = (d < 0) ? d + 360 : d;       // atan2 gives -180..180 → 0..360
@@ -84,21 +88,19 @@ void send_and_reset() {
     records[i].timestamp = now_ms();
     records[i].node_id = i + 1;
 
-    char body[128];
-    snprintf(body, sizeof(body),
-             "{\"node_id\":%u,\"ts_ms\":%llu,\"speed\":%.2f,\"direction\":%.1f}",
-             records[i].node_id, records[i].timestamp,
-             records[i].wind_speed, records[i].wind_direction);
-
-    HTTPClient http;
-    http.begin(String("http://") + TARGET_IP + ":" + TARGET_PORT + "/records");
-    http.addHeader("Content-Type", "application/json");
-    int code = http.POST(body);
-    if (code != 201) Serial.printf("POST node %u failed: %d\n", records[i].node_id, code);
-    http.end();
+    n += snprintf(body + n, sizeof(body) - n,
+        "%s{\"node_id\":%u,\"ts_ms\":%llu,\"speed\":%.2f,\"direction\":%.1f}",
+        i ? "," : "", records[i].node_id, records[i].timestamp,
+        records[i].wind_speed, records[i].wind_direction);
   }
+  if (n + 2 > sizeof(body)) { Serial.println("body truncated"); return; }
+  n += snprintf(body + n, sizeof(body) - n, "]");
 
-  print_records();
+  http.begin(String("http://") + TARGET_IP + ":" + TARGET_PORT + "/records");
+  http.addHeader("Content-Type", "application/json");
+  int code = http.POST(body);
+  if (code != 201) Serial.printf("POST failed: %d\n", code);
+  http.end();
 
   // RESETING
   sample_count = 0;
