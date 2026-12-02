@@ -26,6 +26,7 @@ void loop() {
             line = "";
         } else {
             line += c;
+            
         }
     }
 }
