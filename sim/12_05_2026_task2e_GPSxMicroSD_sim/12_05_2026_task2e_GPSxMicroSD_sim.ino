@@ -117,6 +117,17 @@ void poll_GPS() {
     line = "";                     // always reset, whatever the sentence was
   }
 }
+
+void save_to_microSD() {
+  for(int i = 0; i < NODE_COUNT; i++) {
+    logFile.printf("%u,%llu,%.2f,%.1f\n",
+                  records[i].node_id,
+                  (unsigned long long)records[i].timestamp,
+                  records[i].wind_speed,
+                  records[i].wind_direction);
+  }
+  logFile.flush();
+}
 // ------------------- HELPERS ----------------------
 
 // ------------------- SETUP ------------------------
@@ -136,7 +147,7 @@ void setup_microSD(void) {
 
   logFile = SD.open(logPath, FILE_WRITE);
   if (!logFile) halt("FAIL: could not create log file");
-  logFile.println("seq,elapsed_ms");
+  logFile.println("node_id,sent_ts_ms,speed,direction");
   logFile.flush();
 }
 
@@ -234,6 +245,8 @@ void send_and_reset() {
   if (code != 201) Serial.printf("POST failed: %d\n", code);
   http.end();
 
+  save_to_microSD();
+
   reset_window();
 }
 
@@ -242,7 +255,7 @@ void setup() {
   delay(1500);
   Serial.println("Task 2e simulation");
 
-  // setup_microSD();
+  setup_microSD();
   Serial.println("MicroSD is set");
   
   setup_GPS();
