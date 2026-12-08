@@ -9,6 +9,7 @@ static bool   fixed = false;
 void setup()
 {
     Serial.begin(115200);
+
     Serial1.begin(UART_BAUD, SERIAL_8N1, UART_RX_PIN, UART_TX_PIN);
     delay(500);
     Serial.println("GPS raw passthrough started");
