@@ -12,7 +12,7 @@ static const uint32_t SD_SPI_HZ = 1000000;      // 4 MHz: safe for jumper wires
 
 SPIClass sdSPI(FSPI);
 File logFile;
-const char* logPath = "/log_000.csv";
+const char* logPath = "/log_005.csv";
 
 static void halt(const char* msg) {
   Serial.println(msg);
